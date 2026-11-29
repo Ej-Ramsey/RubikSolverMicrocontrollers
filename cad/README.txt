@@ -99,7 +99,7 @@ Print list (220 mm bed, 0.2 mm layers, PLA or PETG)
   column         4   12 x 12 x 104      Standing up
   base_shell     1   200 x 200 x 48     Upside down (top on the bed)
   base_bottom    1   200 x 200 x 9      Flat, standoffs up
-  tft_stand      1   40 x 62 x 12       Lying on its back
+  tft_stand      1   51 x 76 x 12       Lying on its back (standoffs up)
   coupler_spring 4   44 x 44 x 33       Standing on the flange
   coupler_fixed  2   18 x 18 x 38       Standing on its back end
   coupler_test_fit 1 18 x 18 x 9        Plug up (optional: fit confirmed)
@@ -127,8 +127,8 @@ to 4.0.)
   M3 x 12                4   Base top up into the bottom ring
   M3 x 8                 2   TFT stand to the base top, from below
   M3 x 10                4   Bottom plate to the base shell
-  M3 x 8                 4   Proto board to its standoffs
-  M2.5 x 8               4   TFT to its stand (MEASURE your TFT's holes)
+  M3 x 8                 8   Proto boards to their standoffs (4 per board)
+  M3 x 10                4   TFT to its stand (through the standoffs)
   M3 x 10 button head    8   Park screws on the side bridges (2 per bridge)
   M3 washer (7 mm)       8   Under each park screw head (this is the catch)
   M3 x 6 set screw       2   Fixed couplers (U, D) onto the shaft flat
@@ -154,8 +154,12 @@ Assembly order
   4. Stand the frame on the base so the D motor drops through the opening,
      and with the base's bottom plate off, screw up into the bottom ring.
   5. Route the side motors' cables down through the four cable holes.
-     Mount the proto board on the bottom plate, the TFT on its stand, and
-     close the bottom plate.
+     Mount the 7 x 9 driver board (right) and the 5 x 7 Pico board (left,
+     USB end toward the back) on the bottom plate. Run the Pico's USB cable
+     and the 12 V cable out through the notch in the back wall. Mount the
+     TFT on its stand's standoffs with the 8-pin header at the bottom, feed
+     its wires through the window under it and down the slot in the base
+     top, then close the bottom plate.
   6. Couplers: slide a fixed coupler onto the D and U shafts (nut in its
      side pocket, set screw facing the shaft's flat) until its back end is
      3 mm from the plate (a 3 mm hex key makes a good spacer), and
@@ -186,10 +190,10 @@ Still to design / measure
     (13.3 mm wide, 6.5 mm deep from the plug tip) are confirmed with test
     prints in a real centre piece. The cap seat numbers (CAP_SEAT_*) still
     come from the scaled RS3M STL; the neck already fit in the test prints.
-  - Constants marked MEASURE in frame.py: proto board hole inset, TFT size
-    and hole spacing, IR receiver hole. Only base_bottom and tft_stand use
-    them, so measure before printing those two. Everything else can be
-    printed now.
+  - The TFT, proto boards and IR receiver are measured, so every part can
+    be printed. The TFT's bottom hole inset (2.5 mm) came from a photo; if
+    the board sits a little high or low on its stand, change
+    TFT_HOLE_BOTTOM_INSET in frame.py.
 
 Accuracy
 --------

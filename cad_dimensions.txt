@@ -215,28 +215,28 @@ All numbers from the official Raspberry Pi drawing [DRAWING].
 6. TFT DISPLAY - 1.8" ST7735, 128 x 160 (lab-provided)
 ================================================================================
 
-  The exact module was provided by the lab and its brand isn't known, so
-  these are typical values for this display size only [MEASURE]:
+  Blue "1.8 TFT MODULE / SPI 128X160" board with an SD card slot on the
+  back, a bent 8-pin header on one short edge and an unused 16-hole row on
+  the other [MEASURED]:
 
-    Board (typical)                 about 34 x 56 to 58
-    Mounting holes (typical)        4 corner holes, about 2-3 dia
-    Visible screen area (typical)   about 28 x 35
-    Screen orientation              Portrait 128 x 160 pixels in the code
-
-  Measure: board size, hole positions, where the visible area sits on the
-  board (it is usually off-centre, toward the end without the pin header),
-  board thickness with the glass, and the header position.
+    Board                           45 wide x 52 tall (portrait)
+    Mounting holes                  4 x 3.0 dia (M3), 40 apart side to side,
+                                    45 apart top to bottom. The top pair sits
+                                    lower to clear the 16-hole row (about 2.5
+                                    from the bottom edge, from the photo)
+    Back                            SD slot is the thickest part: 4 deep
+    Bent 8-pin header + wire plugs  need 15 below the board's bottom edge
+    Screen orientation              Portrait 128 x 160 pixels, header at
+                                    the bottom
 
 
 ================================================================================
 7. IR RECEIVER (lab-provided)
 ================================================================================
 
-  [MEASURE] Bare 3-pin receivers (VS1838B type) and small breakout boards
-  are both common. Measure the body, lens position and pin spacing
-  (usually 2.54).
-  The lens must SEE the remote: leave a window or hole in the case in
-  front of it.
+  Body width                        6  [MEASURED]
+  The lens must SEE the remote: the base's front wall has a 7 mm hole
+  for it.
 
 
 ================================================================================
@@ -259,13 +259,15 @@ All numbers from the official Raspberry Pi drawing [DRAWING].
                                     [LISTING]
   Hole pitch                        2.54
   Thickness                         about 1.6  [MEASURE]
-  Corner mounting holes             [MEASURE] diameter and position for
-                                    the size you use
+  Corner mounting holes             3 dia (M3)  [MEASURED]
+                                      7 x 9 board: 66 x 83.5 centre to centre
+                                      5 x 7 board: 45 x 65 centre to centre
   Also in the kit                   2.54 mm male and female pin headers
                                     (40-pin strips)
 
-  Suggestion: one 7 x 9 cm board fits the Pico W plus six drivers in
-  sockets. Each driver needs about 21 x 16 of board, plus room for its
+  Used: the 7 x 9 board for the drivers and a 5 x 7 board for the Pico.
+  (One 7 x 9 board could also hold the Pico W plus six drivers in
+  sockets.) Each driver needs about 21 x 16 of board, plus room for its
   capacitor and the 4-pin motor plug.
 
 
@@ -318,11 +320,11 @@ All numbers from the official Raspberry Pi drawing [DRAWING].
 ================================================================================
 
   [ ] Cube centre cap: size, depth, and gap to neighbouring pieces
-  [ ] TFT: board outline, hole positions, visible-area position, thickness
-  [ ] IR receiver: body size, lens position
+  [x] TFT: board outline, hole positions, back clearance
+  [x] IR receiver: body size
   [ ] TMC2209: height with heatsink, header row spacing
   [ ] Pico W: height with headers soldered
-  [ ] Proto board actually used: outline and corner holes
+  [x] Proto boards actually used: outline and corner holes
   [ ] Capacitor lead spacing
   [ ] Screw terminal and barrel jack bodies
   [ ] One motor: confirm 31 mm hole pattern and 22 mm boss with calipers

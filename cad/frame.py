@@ -154,10 +154,12 @@ BASE_SCREW_SPOTS = [(0, RAIL_CENTER), (0, -RAIL_CENTER), (RAIL_CENTER, 0), (-RAI
 CABLE_HOLE_DIAMETER = 14.0      # Holes in the base top for the side motors' cables
 CABLE_HOLE_CENTER = 90.0        # Distance from the centre (motors overhang the base slightly)
 
-PROTO_BOARD_X = 70.0            # Proto board (7 x 9 cm) size along X
-PROTO_BOARD_Y = 90.0            # ... and along Y
-PROTO_BOARD_CENTER_X = 61.0     # Board centre (right side of the base, clear of the D motor)
-PROTO_HOLE_INSET = 2.5          # MEASURE: corner hole centre to board edge
+# Proto boards on the bottom plate: (centre x, centre y, hole spacing along X,
+# hole spacing along Y), all measured. Both use M3 screws into the standoffs.
+DRIVER_BOARD = (61.0, 0.0, 66.0, 83.5)   # 7 x 9 cm board for the drivers, right side
+PICO_BOARD = (-61.0, 30.0, 45.0, 65.0)   # 5 x 7 cm board with the Pico, left side. Its
+                                # Pico's USB end faces the back wall, about 30 mm away,
+                                # so the cable leaves through the power notch
 PROTO_STANDOFF_HEIGHT = 6.0     # Standoff height above the bottom plate
 PROTO_STANDOFF_DIAMETER = 6.0   # Standoff outer diameter
 
@@ -166,7 +168,7 @@ VENT_SLOT_HEIGHT = 22.0
 VENT_SLOT_COUNT = 8
 VENT_SLOT_PITCH = 9.0
 
-IR_HOLE_DIAMETER = 7.0          # MEASURE: front wall hole for the IR receiver's lens
+IR_HOLE_DIAMETER = 7.0          # Front wall hole for the IR receiver (6 mm measured, 1 mm clearance)
 IR_HOLE_X = -70.0               # Position along the front wall
 POWER_NOTCH_WIDTH = 12.0        # Notch in the back wall for the 12 V cable
 POWER_NOTCH_HEIGHT = 10.0
@@ -175,19 +177,29 @@ POWER_NOTCH_X = -70.0
 # ============================================================================
 # TFT stand (front-right corner of the base top, in front of the frame)
 # ============================================================================
-TFT_BOARD_WIDTH = 34.0          # MEASURE: TFT board width (portrait)
-TFT_BOARD_HEIGHT = 56.0         # MEASURE: TFT board height
-TFT_HOLE_SPACING_X = 29.0       # MEASURE: TFT mounting holes, centre to centre
-TFT_HOLE_SPACING_Y = 50.0       # MEASURE
-TFT_HOLE_PILOT = 2.0            # MEASURE: pilot for M2.5 screws (or match your TFT's holes)
+# 1.8" 128 x 160 SPI module with SD slot, standing portrait with its bent
+# 8-pin header at the bottom.
+TFT_BOARD_WIDTH = 45.0          # Board width (portrait)
+TFT_BOARD_HEIGHT = 52.0         # Board height, 16-hole edge (top) to 8-pin edge (bottom)
+TFT_HOLE_SPACING_X = 40.0       # Mounting holes, centre to centre, side to side
+TFT_HOLE_SPACING_Y = 45.0       # ... and top to bottom
+TFT_HOLE_BOTTOM_INSET = 2.5     # Bottom holes' centre above the board's bottom edge (from
+                                # the photo; the top holes sit lower to clear the 16-hole row)
+TFT_HOLE_PILOT = 2.5            # M3 pilot (the board's holes are 3 mm)
+TFT_STANDOFF_HEIGHT = 5.0       # Holds the board off the upright: SD slot sticks out 4 mm
+TFT_STANDOFF_DIAMETER = 6.0
+TFT_PIN_ROOM = 15.0             # Bent header pins plus wire plugs, below the board
+TFT_WIRE_WINDOW = 24.0          # Opening in the upright under the board for the wires
 TFT_STAND_CENTER_X = 78.0       # Stand position on the base top
-TFT_STAND_FRONT_Y = -97.0       # Front face of the upright, where the TFT sits
-TFT_STAND_THICKNESS = 4.0       # Upright thickness
-TFT_STAND_LIFT = 6.0            # Gap between the base top and the bottom of the TFT
+TFT_STAND_FRONT_Y = -97.0       # Front edge of the foot
+TFT_STAND_THICKNESS = 4.0       # Upright thickness (at the back of the foot)
 TFT_FOOT_DEPTH = 12.0           # Foot that screws to the base top
 TFT_FOOT_THICKNESS = 5.0
+TFT_STAND_LIFT = TFT_FOOT_THICKNESS + TFT_PIN_ROOM + 2.0   # Base top to the board's bottom edge
 TFT_FOOT_SCREW_X = 12.0         # Foot screws at +/- this from the stand centre
 TFT_WIRE_SLOT = (18.0, 6.0)     # Slot in the base top behind the stand for the TFT wires
+# The foot screw holes and wire slot in base_shell are unchanged, so an
+# already printed base shell still fits this stand.
 
 
 # ============================================================================
@@ -431,10 +443,10 @@ def make_base_bottom():
     plate -= holes([(x, y, plate_top) for x in (-c, c) for y in (-c, c)],
                    SCREW_CLEARANCE, BASE_BOTTOM_PLATE, Align.MAX)
 
-    # Standoffs at the proto board's corner holes.
-    hx = PROTO_BOARD_X / 2 - PROTO_HOLE_INSET
-    hy = PROTO_BOARD_Y / 2 - PROTO_HOLE_INSET
-    spots = [(PROTO_BOARD_CENTER_X + x, y, plate_top) for x in (-hx, hx) for y in (-hy, hy)]
+    # Standoffs at each proto board's corner holes.
+    spots = []
+    for cx, cy, sx, sy in (DRIVER_BOARD, PICO_BOARD):
+        spots += [(cx + x, cy + y, plate_top) for x in (-sx / 2, sx / 2) for y in (-sy / 2, sy / 2)]
     plate += holes(spots, PROTO_STANDOFF_DIAMETER, PROTO_STANDOFF_HEIGHT)
     plate -= holes(spots, SCREW_PILOT, PROTO_STANDOFF_HEIGHT)
     plate.label = "base_bottom"
@@ -444,20 +456,31 @@ def make_base_bottom():
 def make_tft_stand():
     """Upright stand for the TFT at the front-right of the base, in world coordinates."""
     x0, y0, z0 = TFT_STAND_CENTER_X, TFT_STAND_FRONT_Y, BASE_TOP_Z
-    upright_height = TFT_STAND_LIFT + TFT_BOARD_HEIGHT
+    upright_height = TFT_STAND_LIFT + TFT_BOARD_HEIGHT + 2.0
     width = TFT_BOARD_WIDTH + 6
-    stand = Pos(x0, y0, z0) * Box(width, TFT_STAND_THICKNESS, upright_height,
-                                  align=(Align.CENTER, Align.MIN, Align.MIN))
+    face_y = y0 + TFT_FOOT_DEPTH - TFT_STAND_THICKNESS      # Upright's front face
+    stand = Pos(x0, face_y, z0) * Box(width, TFT_STAND_THICKNESS, upright_height,
+                                      align=(Align.CENTER, Align.MIN, Align.MIN))
     stand += Pos(x0, y0, z0) * Box(width, TFT_FOOT_DEPTH, TFT_FOOT_THICKNESS,
                                    align=(Align.CENTER, Align.MIN, Align.MIN))
     foot_y = y0 + TFT_FOOT_DEPTH / 2
     stand -= holes([(x0 - TFT_FOOT_SCREW_X, foot_y, z0), (x0 + TFT_FOOT_SCREW_X, foot_y, z0)],
                    SCREW_PILOT, TFT_FOOT_THICKNESS)
-    centre_z = z0 + TFT_STAND_LIFT + TFT_BOARD_HEIGHT / 2
-    for dx in (-TFT_HOLE_SPACING_X / 2, TFT_HOLE_SPACING_X / 2):
-        for dz in (-TFT_HOLE_SPACING_Y / 2, TFT_HOLE_SPACING_Y / 2):
-            stand -= along((x0 + dx, y0, centre_z + dz), (0, 1, 0), TFT_HOLE_PILOT,
-                           TFT_STAND_THICKNESS)
+    # Window under the board so the wires from the bent header pass behind the
+    # upright and down through the wire slot in the base top.
+    stand -= Pos(x0, face_y - 1, z0 + TFT_FOOT_THICKNESS) * Box(
+        TFT_WIRE_WINDOW, TFT_STAND_THICKNESS + 2, TFT_STAND_LIFT - TFT_FOOT_THICKNESS,
+        align=(Align.CENTER, Align.MIN, Align.MIN))
+    # Standoffs (they clear the SD slot) with M3 pilots through the upright.
+    bottom_z = z0 + TFT_STAND_LIFT + TFT_HOLE_BOTTOM_INSET
+    spots = [(x0 + dx, z) for dx in (-TFT_HOLE_SPACING_X / 2, TFT_HOLE_SPACING_X / 2)
+             for z in (bottom_z, bottom_z + TFT_HOLE_SPACING_Y)]
+    for x, z in spots:
+        stand += along((x, face_y - TFT_STANDOFF_HEIGHT, z), (0, 1, 0),
+                       TFT_STANDOFF_DIAMETER, TFT_STANDOFF_HEIGHT + 0.5)
+    for x, z in spots:
+        stand -= along((x, face_y - TFT_STANDOFF_HEIGHT - 0.1, z), (0, 1, 0),
+                       TFT_HOLE_PILOT, TFT_STANDOFF_HEIGHT + TFT_STAND_THICKNESS + 0.2)
     stand.label = "tft_stand"
     return stand
 
