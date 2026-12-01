@@ -29,12 +29,34 @@ project(RubiksSolver C CXX ASM)
 
 pico_sdk_init()
 
+# ====================================================================================
+# TFT screen: ST7735 library from lab code 
+# ====================================================================================
+add_library(st7735 STATIC
+    lib/st7735/src/ST7735_TFT.c
+    lib/st7735/src/hw.c
+)
+target_include_directories(st7735 PUBLIC ${CMAKE_CURRENT_LIST_DIR}/lib/st7735/include)
+target_link_libraries(st7735 PUBLIC pico_stdlib hardware_spi)
+target_compile_definitions(st7735 PUBLIC
+    SPI_TFT_PORT=spi1
+    SPI_TFT_SCK=10
+    SPI_TFT_TX=11
+    SPI_TFT_CS=9
+    SPI_TFT_DC=13
+    SPI_TFT_RST=12
+    TFT_ENABLE_BLACK
+    TFT_ENABLE_RESET
+    TFT_ENABLE_TEXT
+    TFT_ENABLE_SHAPES
+)
+
 add_executable(RubiksSolver
     src/main.c
     src/cube.c
     src/coords.c
     src/solver.c        # includes the generated lookup tables (src/thistle_tables.h)
-    src/display.c       # placeholder
+    src/display.c       # TFT drawing
     src/motion.c        # placeholder
 )
 
@@ -50,6 +72,6 @@ pico_set_program_version(RubiksSolver "1.0")
 pico_enable_stdio_uart(RubiksSolver 0)
 pico_enable_stdio_usb(RubiksSolver 1)
 
-target_link_libraries(RubiksSolver pico_stdlib)
+target_link_libraries(RubiksSolver pico_stdlib st7735)
 
 pico_add_extra_outputs(RubiksSolver)
