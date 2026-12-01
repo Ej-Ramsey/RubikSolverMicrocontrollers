@@ -224,6 +224,7 @@ int main(void)
 
     /* One-time set-up, then the instructions. */
     display_init();
+    display_input_cube();
     platform_init();
     motion_init();
     print_help();

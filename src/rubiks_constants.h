@@ -109,6 +109,7 @@
 #define ST7735_ORANGE           0xFD20
 #define MAP_OFFSET_Y            0
 #define MAP_OFFSET_X            0
-#define STICKER_SIZE            3
+#define STICKER_SIZE            6
+#define STICKER_GAP             2
 
 #endif /* RUBIKS_CONSTANTS_H */
