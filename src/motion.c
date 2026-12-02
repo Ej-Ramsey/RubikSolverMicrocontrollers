@@ -48,8 +48,8 @@ static const bool MOTOR_REVERSED[NUM_FACES] = { false, false, false, false, fals
 /* Raise MAX_STEP_RATE for faster solves once the turns are reliable; */
 /* lower it, or lengthen RAMP_STEPS, if the motors skip.              */
 /* ------------------------------------------------------------------ */
-#define START_STEP_RATE         400     /* Speed at the start and end of every turn (0.25 rev/s)    */
-#define MAX_STEP_RATE           2000    /* Top speed in the middle of a turn (1.25 rev/s)           */
+#define START_STEP_RATE         200     /* Speed at the start and end of every turn (0.25 rev/s)    */
+#define MAX_STEP_RATE           800    /* Top speed in the middle of a turn (1.25 rev/s)           */
 #define RAMP_STEPS              100     /* Microsteps spent speeding up, and again slowing down     */
 
 /* ------------------------------------------------------------------ */
