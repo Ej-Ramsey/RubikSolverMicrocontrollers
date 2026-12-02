@@ -193,15 +193,21 @@ void display_init(void)
 void display_show_entry(const uint8_t stickers[NUM_STICKERS], uint8_t cursor)
 {
     char line[24];
+    bool is_center = cursor % STICKERS_PER_FACE == CENTER_STICKER_OFFSET;
 
     erase_outline();
     draw_cube(stickers);
-    draw_outline(cursor, ST7735_MAGENTA);
+    draw_outline(cursor, is_center ? ST7735_CYAN : ST7735_MAGENTA);
     last_cursor = cursor;
 
     clear_text();
-    snprintf(line, sizeof line, "Sticker %c%u",
-             FACE_LETTERS[cursor / STICKERS_PER_FACE], (unsigned)(cursor % STICKERS_PER_FACE) + 1);
+    if (is_center) {
+        snprintf(line, sizeof line, "Center %c fixed", FACE_LETTERS[cursor / STICKERS_PER_FACE]);
+    } else {
+        snprintf(line, sizeof line, "Sticker %c%u",
+                 FACE_LETTERS[cursor / STICKERS_PER_FACE],
+                 (unsigned)(cursor % STICKERS_PER_FACE) + 1);
+    }
     drawText(4, TEXT_TOP + 4, line, ST7735_WHITE, ST7735_BLACK, 1);
     drawText(4, TEXT_TOP + 18, "Arrows move OK solve", ST7735_CYAN, ST7735_BLACK, 1);
     drawText(4, TEXT_TOP + 30, "0 erase     * clear", ST7735_CYAN, ST7735_BLACK, 1);

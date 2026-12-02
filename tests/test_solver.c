@@ -269,6 +269,19 @@ static void test_app(void)
     app_handle_input(&app, INPUT_BACK);
     CHECK(app.stickers[0] == COLOR_UNSET && app.cursor == 0, "BACK erases the last sticker");
 
+    for (uint8_t face = 0; face < NUM_FACES; face++) {
+        uint8_t center = (uint8_t)(face * STICKERS_PER_FACE + CENTER_STICKER_OFFSET);
+        uint8_t center_color = app.stickers[center];
+        app.cursor = center;
+        app_handle_input(&app, INPUT_COLOR_BLUE);
+        CHECK(app.stickers[center] == center_color && app.cursor == center + 1,
+              "painting a center keeps its fixed color");
+        app_handle_input(&app, INPUT_BACK);
+        CHECK(app.stickers[center] == center_color && app.cursor == center,
+              "BACK does not erase a center");
+    }
+    app_clear(&app);
+
     /* Enter the cube scrambled by R U2 F' L D2 B, sticker by sticker. */
     uint8_t scramble[6];
     int count = moves_parse("R U2 F' L D2 B", scramble, 6);

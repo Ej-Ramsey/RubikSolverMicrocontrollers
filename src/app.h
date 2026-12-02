@@ -58,9 +58,8 @@ typedef struct {
 /* Starts in editing mode with a blank cube (see app_clear). */
 void app_init(App *app);
 
-/* Blank cube: every sticker unset except the centres, which get the usual
- * colour scheme (U white, R red, F green, D yellow, L orange, B blue). The
- * centres can be repainted if the cube is held differently. */
+/* Blank cube: every sticker unset except the fixed centres, which get the
+ * usual colour scheme (U white, R red, F green, D yellow, L orange, B blue). */
 void app_clear(App *app);
 
 /* Applies one input event. Returns true if anything the display shows has

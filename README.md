@@ -39,9 +39,12 @@ On Windows with MSVC, run these from a "Developer PowerShell for VS" so the comp
 
 ## Pico
 
-Open this folder with the Raspberry Pi Pico VS Code extension and build, or:
+Open this folder with the Raspberry Pi Pico VS Code extension and build. VS Code
+uses the `pico` CMake preset to select the Pico SDK's ARM GCC toolchain. The
+Pico SDK 2.2.0 and toolchain 14_2_Rel1 must be installed under `%USERPROFILE%\.pico-sdk`.
+From a terminal, configure and build with:
 
-    cmake -S . -B build -G Ninja
+    cmake --preset pico
     cmake --build build
 
 Flash `build/RubiksSolver.uf2`. The Pico starts on its own; no serial

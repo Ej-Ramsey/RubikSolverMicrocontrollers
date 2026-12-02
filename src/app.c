@@ -95,6 +95,11 @@ static uint8_t face_from_letter(char letter)
     return f;
 }
 
+static bool is_center_sticker(uint8_t index)
+{
+    return index % STICKERS_PER_FACE == CENTER_STICKER_OFFSET;
+}
+
 /* Paints `cube` with the colours of the entered centres, so the displayed
  * cube matches the one in the user's hand. */
 static void cube_to_colors(const Cube *cube, const uint8_t entered[NUM_STICKERS],
@@ -190,7 +195,9 @@ static void solve(App *app)
 static bool handle_editing(App *app, InputEvent event)
 {
     if (event >= INPUT_COLOR_WHITE && event < INPUT_COLOR_WHITE + NUM_COLORS) {
-        app->stickers[app->cursor] = (uint8_t)(event - INPUT_COLOR_WHITE);
+        if (!is_center_sticker(app->cursor)) {
+            app->stickers[app->cursor] = (uint8_t)(event - INPUT_COLOR_WHITE);
+        }
         /* Move on to the next sticker, staying on the last one at the end. */
         if (app->cursor < NUM_STICKERS - 1) {
             app->cursor++;
@@ -218,7 +225,9 @@ static bool handle_editing(App *app, InputEvent event)
         if (app->cursor > 0) {
             app->cursor--;
         }
-        app->stickers[app->cursor] = COLOR_UNSET;
+        if (!is_center_sticker(app->cursor)) {
+            app->stickers[app->cursor] = COLOR_UNSET;
+        }
         return true;
     case INPUT_UP:
         return move_cursor(app, -1, 0);
