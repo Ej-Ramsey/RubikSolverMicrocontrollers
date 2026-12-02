@@ -31,9 +31,54 @@ static const uint8_t DEFAULT_CENTERS[NUM_FACES] = {
     COLOR_BLUE      /* B */
 };
 
+/* Top-left square of each face on the unfolded cube, in sticker-string
+ * order (U R F D L B), as {row, column}. Matches the layout in cube.h. */
+static const uint8_t FACE_ORIGIN[NUM_FACES][2] = {
+    {0, 3},     /* U */
+    {3, 6},     /* R */
+    {3, 3},     /* F */
+    {6, 3},     /* D */
+    {3, 0},     /* L */
+    {3, 9}      /* B */
+};
+
 /* ------------------------------------------------------------------ */
 /* Helpers                                                            */
 /* ------------------------------------------------------------------ */
+
+void app_sticker_cell(uint8_t index, uint8_t *row, uint8_t *col)
+{
+    uint8_t face = index / STICKERS_PER_FACE;
+    uint8_t i = index % STICKERS_PER_FACE;
+    *row = (uint8_t)(FACE_ORIGIN[face][0] + i / FACE_LENGTH);
+    *col = (uint8_t)(FACE_ORIGIN[face][1] + i % FACE_LENGTH);
+}
+
+uint8_t app_sticker_at(int row, int col)
+{
+    for (uint8_t f = 0; f < NUM_FACES; f++) {
+        int r = row - FACE_ORIGIN[f][0];
+        int c = col - FACE_ORIGIN[f][1];
+        if (r >= 0 && r < FACE_LENGTH && c >= 0 && c < FACE_LENGTH) {
+            return (uint8_t)(f * STICKERS_PER_FACE + r * FACE_LENGTH + c);
+        }
+    }
+    return NUM_STICKERS;
+}
+
+/* Arrow keys while editing (Reese's cursor): moves the cursor one square on
+ * the unfolded cube. Returns false, leaving it alone, at the edge of the net. */
+static bool move_cursor(App *app, int d_row, int d_col)
+{
+    uint8_t row, col;
+    app_sticker_cell(app->cursor, &row, &col);
+    uint8_t next = app_sticker_at(row + d_row, col + d_col);
+    if (next >= NUM_STICKERS) {
+        return false;
+    }
+    app->cursor = next;
+    return true;
+}
 
 char app_color_letter(uint8_t color)
 {
@@ -175,6 +220,14 @@ static bool handle_editing(App *app, InputEvent event)
         }
         app->stickers[app->cursor] = COLOR_UNSET;
         return true;
+    case INPUT_UP:
+        return move_cursor(app, -1, 0);
+    case INPUT_DOWN:
+        return move_cursor(app, 1, 0);
+    case INPUT_LEFT:
+        return move_cursor(app, 0, -1);
+    case INPUT_RIGHT:
+        return move_cursor(app, 0, 1);
     case INPUT_CLEAR:
         app_clear(app);
         return true;
@@ -191,6 +244,7 @@ static bool handle_solved(App *app, InputEvent event)
 {
     switch (event) {
     case INPUT_NEXT:
+    case INPUT_RIGHT:
         if (app->step >= app->solution.length) {
             return false;
         }
@@ -198,6 +252,7 @@ static bool handle_solved(App *app, InputEvent event)
         update_shown(app);
         return true;
     case INPUT_PREV:
+    case INPUT_LEFT:
         if (app->step == 0) {
             return false;
         }

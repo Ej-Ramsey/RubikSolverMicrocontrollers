@@ -76,6 +76,13 @@ else()
 endif()
 pico_enable_stdio_uart(RubiksSolver 0)
 
+# Which IR remote's button codes to use (src/input.c). Off = the 17-key
+# remote with arrows and OK; on = the older 21-key remote.
+option(IR_REMOTE_21KEY "Use the 21-key IR remote's button codes" OFF)
+if (IR_REMOTE_21KEY)
+    target_compile_definitions(RubiksSolver PRIVATE IR_REMOTE_21KEY=1)
+endif()
+
 target_link_libraries(RubiksSolver pico_stdlib hardware_spi hardware_gpio st7735 hardware_timer)
 
 pico_add_extra_outputs(RubiksSolver)

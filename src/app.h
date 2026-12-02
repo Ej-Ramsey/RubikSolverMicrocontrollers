@@ -11,7 +11,8 @@
  *
  * Modes:
  *   APP_EDITING  The user paints the 54 stickers one at a time. A cursor
- *                marks the selected sticker; painting moves it forward.
+ *                marks the selected sticker; painting moves it forward, and
+ *                the arrow keys move it around the unfolded cube.
  *   APP_ERROR    The entered cube is impossible. `message` says why. Any
  *                button returns to editing with the stickers kept.
  *   APP_SOLVED   `solution` holds the answer. NEXT / PREV step through it,
@@ -70,6 +71,14 @@ bool app_handle_input(App *app, InputEvent event);
  * with a readable explanation in `message` (including unentered stickers). */
 CubeStatus app_stickers_to_cube(const uint8_t stickers[NUM_STICKERS], Cube *cube,
                                 char *message, size_t message_size);
+
+/* Row and column of sticker `index` on the unfolded cube drawn in cube.h
+ * (MAP_HEIGHT x MAP_WIDTH grid). */
+void app_sticker_cell(uint8_t index, uint8_t *row, uint8_t *col);
+
+/* Sticker at `row`, `col` of that grid, or NUM_STICKERS if the square is
+ * off the net (or outside the grid). */
+uint8_t app_sticker_at(int row, int col);
 
 /* Single-letter name of a colour ("W", "Y", ...), or '-' when unset. */
 char app_color_letter(uint8_t color);

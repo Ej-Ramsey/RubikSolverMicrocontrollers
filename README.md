@@ -53,15 +53,21 @@ port (output only).
 
 | Screen | Buttons (input events) |
 | --- | --- |
-| Editing | a colour paints the selected sticker and moves on; NEXT / PREV move one sticker; NEXT_FACE / PREV_FACE jump a face; BACK erases the previous sticker; OK solves; CLEAR starts over |
+| Editing | a colour paints the selected sticker and moves on; the arrows (UP / DOWN / LEFT / RIGHT) move one square on the unfolded cube; NEXT / PREV move one sticker; NEXT_FACE / PREV_FACE jump a face; BACK erases the previous sticker; OK solves; CLEAR starts over |
 | Error | any button returns to editing (stickers kept) |
-| Solution | NEXT / PREV step through the moves; OK or BACK returns to editing |
+| Solution | NEXT / PREV (or RIGHT / LEFT) step through the moves; OK or BACK returns to editing |
 
 Stickers are entered in the order shown in `src/cube.h` (faces U R F D L B,
 each read left to right, top to bottom). A blank cube has only the centres
 filled in (U white, R red, F green, D yellow, L orange, B blue); repaint them
 if the cube is held differently. The IR driver decides which remote button
 produces each event (`src/input.h`).
+
+On the 17-key remote (the default in `src/input.c`): arrows move, OK solves
+or returns to editing, 1-6 paint (the entry screen shows which key is which
+colour: 1 red, 2 white, 3 green, 4 orange, 5 blue, 6 yellow), 0 erases,
+* clears, 7 / 9 jump a face. Configure with `-DIR_REMOTE_21KEY=ON` for the
+older 21-key remote.
 
 ## Phases
 

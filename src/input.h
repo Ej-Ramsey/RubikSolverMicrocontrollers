@@ -29,7 +29,15 @@ typedef enum {
     INPUT_PREV_FACE,        /* Editing: first sticker of the previous face              */
     INPUT_OK,               /* Editing: solve.            Solution / error: back to edit */
     INPUT_BACK,             /* Editing: erase the previous sticker (like backspace)     */
-    INPUT_CLEAR             /* Start over with a blank cube                             */
+    INPUT_CLEAR,            /* Start over with a blank cube                             */
+
+    /* Arrow keys (from Reese's TFTDisplay branch). Editing: move the cursor
+     * one square on the unfolded cube, across faces, never off the net.
+     * Solution: LEFT / RIGHT step back / forward like PREV / NEXT. */
+    INPUT_UP,
+    INPUT_DOWN,
+    INPUT_LEFT,
+    INPUT_RIGHT
 } InputEvent;
 
 void       input_init(void);    /* Set up the IR receiver                              */

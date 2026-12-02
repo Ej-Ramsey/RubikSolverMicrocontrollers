@@ -235,6 +235,35 @@ static void test_app(void)
     CHECK(app.cursor == STICKERS_PER_FACE, "NEXT_FACE goes to R1");
     app_handle_input(&app, INPUT_PREV_FACE);
     CHECK(app.cursor == 0, "PREV_FACE goes back to U1");
+
+    /* Arrow keys move around the unfolded cube (U1 is row 0, column 3). */
+    CHECK(!app_handle_input(&app, INPUT_UP) && app.cursor == 0, "UP stops at the top of the net");
+    CHECK(!app_handle_input(&app, INPUT_LEFT) && app.cursor == 0, "LEFT stops at the edge of U");
+    app_handle_input(&app, INPUT_RIGHT);
+    CHECK(app.cursor == 1, "RIGHT moves to U2");
+    for (int i = 0; i < 3; i++) {
+        app_handle_input(&app, INPUT_DOWN);
+    }
+    CHECK(app.cursor == 2 * STICKERS_PER_FACE + 1, "DOWN crosses from U onto F2");
+    app_handle_input(&app, INPUT_LEFT);
+    app_handle_input(&app, INPUT_LEFT);
+    CHECK(app.cursor == 4 * STICKERS_PER_FACE + 2, "LEFT crosses from F onto L3");
+    for (int i = 0; i < 9; i++) {
+        app_handle_input(&app, INPUT_RIGHT);
+    }
+    CHECK(app.cursor == 5 * STICKERS_PER_FACE + 2, "RIGHT runs along the middle band to B3");
+    CHECK(!app_handle_input(&app, INPUT_RIGHT), "RIGHT stops at the edge of B");
+    CHECK(!app_handle_input(&app, INPUT_UP), "UP stops at the top of B");
+    app_handle_input(&app, INPUT_NEXT_FACE);
+    CHECK(app.cursor == 0, "NEXT_FACE from B wraps to U1 after the arrows");
+    for (uint8_t i = 0; i < NUM_STICKERS; i++) {
+        uint8_t row, col;
+        app_sticker_cell(i, &row, &col);
+        CHECK(app_sticker_at(row, col) == i, "sticker cell and lookup agree");
+    }
+    CHECK(app_sticker_at(0, 0) == NUM_STICKERS && app_sticker_at(-1, 3) == NUM_STICKERS,
+          "squares off the net have no sticker");
+
     app_handle_input(&app, INPUT_COLOR_RED);
     CHECK(app.stickers[0] == COLOR_RED && app.cursor == 1, "painting advances the cursor");
     app_handle_input(&app, INPUT_BACK);
@@ -256,6 +285,8 @@ static void test_app(void)
     CHECK(app.step == 0 && app.solution.length > 0, "solution starts at step 0");
 
     /* Stepping through every move ends on a solved cube. */
+    CHECK(app_handle_input(&app, INPUT_RIGHT) && app.step == 1, "RIGHT steps forward");
+    CHECK(app_handle_input(&app, INPUT_LEFT) && app.step == 0, "LEFT steps back");
     for (uint8_t i = 0; i < app.solution.length; i++) {
         CHECK(app_handle_input(&app, INPUT_NEXT), "NEXT steps forward");
     }

@@ -31,15 +31,6 @@ static const char FACE_LETTERS[NUM_FACES + 1] = "URFDLB";
 /* Sticker the cursor outline was last drawn around. */
 static uint8_t last_cursor = NUM_STICKERS;
 
-/* Map row and column of sticker `index`. */
-static void sticker_cell(uint8_t index, uint8_t *row, uint8_t *col)
-{
-    uint8_t face = index / STICKERS_PER_FACE;
-    uint8_t i = index % STICKERS_PER_FACE;
-    *row = FACE_ORIGIN[face][0] + i / FACE_LENGTH;
-    *col = FACE_ORIGIN[face][1] + i % FACE_LENGTH;
-}
-
 static uint8_t cell_x(uint8_t col) { return (uint8_t)(col * (STICKER_SIZE + 1) + MAP_OFFSET_X); }
 static uint8_t cell_y(uint8_t row) { return (uint8_t)(row * (STICKER_SIZE + 1) + MAP_OFFSET_Y); }
 
@@ -147,7 +138,7 @@ static void draw_cube(const uint8_t stickers[NUM_STICKERS])
 static void draw_outline(uint8_t index, uint16_t color)
 {
     uint8_t row, col;
-    sticker_cell(index, &row, &col);
+    app_sticker_cell(index, &row, &col);
     drawRectWH(cell_x(col) - 1, cell_y(row) - 1, STICKER_SIZE + 2, STICKER_SIZE + 2, color);
 }
 
@@ -156,6 +147,29 @@ static void erase_outline(void)
     if (last_cursor < NUM_STICKERS) {
         draw_outline(last_cursor, ST7735_BLACK);
         last_cursor = NUM_STICKERS;
+    }
+}
+
+/* Screen colour of each StickerColor. */
+static const uint16_t COLOR_RGB565[NUM_COLORS] = {
+    ST7735_WHITE, ST7735_YELLOW, ST7735_RED, ST7735_ORANGE, ST7735_GREEN, ST7735_BLUE
+};
+
+/* Remote key that paints each colour, in key order, for the legend.
+ * Must match IR_MAP in input.c (Reese's picks for the 17-key remote). */
+static const uint8_t KEY_COLORS[NUM_COLORS] = {
+    COLOR_RED, COLOR_WHITE, COLOR_GREEN, COLOR_ORANGE, COLOR_BLUE, COLOR_YELLOW
+};
+
+/* One row of "1[] 2[] ... 6[]": which number key paints which colour. */
+static void draw_color_legend(uint8_t y)
+{
+    char digit[2] = {0, 0};
+    for (uint8_t k = 0; k < NUM_COLORS; k++) {
+        uint8_t x = (uint8_t)(4 + k * 20);
+        digit[0] = (char)('1' + k);
+        drawText(x, y, digit, ST7735_WHITE, ST7735_BLACK, 1);
+        fillRect(x + 7, y, 8, 8, COLOR_RGB565[KEY_COLORS[k]]);
     }
 }
 
@@ -189,8 +203,9 @@ void display_show_entry(const uint8_t stickers[NUM_STICKERS], uint8_t cursor)
     snprintf(line, sizeof line, "Sticker %c%u",
              FACE_LETTERS[cursor / STICKERS_PER_FACE], (unsigned)(cursor % STICKERS_PER_FACE) + 1);
     drawText(4, TEXT_TOP + 4, line, ST7735_WHITE, ST7735_BLACK, 1);
-    drawText(4, TEXT_TOP + 20, "1-6 paint  OK solve", ST7735_CYAN, ST7735_BLACK, 1);
-    drawText(4, TEXT_TOP + 32, "0 erase    7 clear", ST7735_CYAN, ST7735_BLACK, 1);
+    drawText(4, TEXT_TOP + 18, "Arrows move OK solve", ST7735_CYAN, ST7735_BLACK, 1);
+    drawText(4, TEXT_TOP + 30, "0 erase     * clear", ST7735_CYAN, ST7735_BLACK, 1);
+    draw_color_legend(TEXT_TOP + 44);
 }
 
 void display_show_message(const char *message)
@@ -219,5 +234,5 @@ void display_show_solution(const uint8_t stickers[NUM_STICKERS],
         snprintf(line, sizeof line, "Solved in %u moves", (unsigned)solution->length);
         drawText(4, TEXT_TOP + 4, line, ST7735_GREEN, ST7735_BLACK, 1);
     }
-    drawText(4, TEXT_TOP + 40, "<< >> step  OK edit", ST7735_CYAN, ST7735_BLACK, 1);
+    drawText(4, TEXT_TOP + 40, "< > step    OK edit", ST7735_CYAN, ST7735_BLACK, 1);
 }

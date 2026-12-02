@@ -29,15 +29,40 @@
 
 #define IR_QUEUE_LEN 16
 
-/* Remote command byte -> event. These codes are for the common 21-key kit
- * remote (Elegoo / "Car MP3"); with RUBIKS_DEBUG_LOG on, unknown codes are
- * printed so the table can be fixed for a different remote. Keys 1-6 follow
- * the face order U R F D L B with the usual colour scheme. */
+/* Remote command byte -> event. With RUBIKS_DEBUG_LOG on, unknown codes are
+ * printed so the table can be fixed for a different remote. */
 typedef struct {
     uint8_t    code;
     InputEvent event;
 } IrMapping;
 
+#ifndef IR_REMOTE_21KEY
+/* Default: the 17-key kit remote with arrows and OK (1-9, *, 0, #). Codes
+ * and the key -> colour picks come from Reese's IR code on the TFTDisplay
+ * branch, which was tested on the real remote. The entry screen shows a
+ * legend of which key paints which colour. */
+static const IrMapping IR_MAP[] = {
+    {0x45, INPUT_COLOR_RED},    /* 1                */
+    {0x46, INPUT_COLOR_WHITE},  /* 2                */
+    {0x47, INPUT_COLOR_GREEN},  /* 3                */
+    {0x44, INPUT_COLOR_ORANGE}, /* 4                */
+    {0x40, INPUT_COLOR_BLUE},   /* 5                */
+    {0x43, INPUT_COLOR_YELLOW}, /* 6                */
+    {0x18, INPUT_UP},           /* up arrow         */
+    {0x52, INPUT_DOWN},         /* down arrow       */
+    {0x08, INPUT_LEFT},         /* left arrow       */
+    {0x5A, INPUT_RIGHT},        /* right arrow      */
+    {0x1C, INPUT_OK},           /* OK               */
+    {0x19, INPUT_BACK},         /* 0                */
+    {0x16, INPUT_CLEAR},        /* *                */
+    {0x07, INPUT_PREV_FACE},    /* 7                */
+    {0x09, INPUT_NEXT_FACE},    /* 9                */
+};
+#else
+/* The 21-key remote (Elegoo / "Car MP3") used by the first prototype.
+ * Build with -DIR_REMOTE_21KEY to use it. Keys 1-6 follow the face order
+ * U R F D L B with the usual colour scheme. The on-screen key hints are
+ * written for the 17-key remote. */
 static const IrMapping IR_MAP[] = {
     {0x0C, INPUT_COLOR_WHITE},  /* 1                */
     {0x18, INPUT_COLOR_RED},    /* 2                */
@@ -53,6 +78,7 @@ static const IrMapping IR_MAP[] = {
     {0x16, INPUT_BACK},         /* 0                */
     {0x42, INPUT_CLEAR},        /* 7                */
 };
+#endif
 
 /* Filled by the interrupt, emptied by input_poll(). */
 static volatile uint8_t queue[IR_QUEUE_LEN];
